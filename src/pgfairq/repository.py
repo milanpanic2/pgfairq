@@ -3,12 +3,20 @@ import json
 from sqlalchemy import RowMapping, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from pgfairq.models import ContextProgress, FailureReason, TaskInput, TaskStatus
+from pgfairq.models import ContextProgress, FailureReason, TaskInput, TaskStatus, build_task_model
 
 
 class TaskRepository:
     def __init__(self, table_name: str):
         self.table_name = table_name
+
+    async def create_table(self, session: AsyncSession) -> None:
+        """Materialize this table and its indexes if absent (idempotent). Table.create is
+        sync-only DDL, so it runs through the connection's run_sync bridge — unlike the query
+        methods here, there is no awaitable session API that also emits the indexes."""
+        model = build_task_model(self.table_name)
+        conn = await session.connection()
+        await conn.run_sync(model.__table__.create, checkfirst=True)
 
     async def add_tasks_bulk(self, session: AsyncSession, tasks: list[TaskInput], created_by: str) -> None:
         # payload is a dict in memory; the asyncpg jsonb codec encodes a JSON *string*, so dump it here.

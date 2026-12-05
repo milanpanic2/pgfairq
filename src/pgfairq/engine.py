@@ -8,7 +8,7 @@ from sqlalchemy import RowMapping
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from pgfairq import metrics
-from pgfairq.models import ContextProgress, Task, TaskStatus, build_task_model
+from pgfairq.models import ContextProgress, Task, TaskStatus
 from pgfairq.repository import TaskRepository
 
 logger = logging.getLogger(__name__)
@@ -46,10 +46,8 @@ class PgFairQ:
         any other tables in the host application's metadata."""
 
         logger.info("creating table=%s", self.table_name)
-        model = build_task_model(self.table_name)
         async with self.session_factory.begin() as session:
-            conn = await session.connection()
-            await conn.run_sync(model.metadata.create_all)
+            await self.repo.create_table(session)
 
 
     @asynccontextmanager
