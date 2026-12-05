@@ -1,0 +1,31 @@
+[project]
+name = "pgfairq"
+version = "0.1.0"
+description = "Postgres-backed weighted-fair-queue task engine with pluggable claim strategies"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "sqlalchemy[asyncio]>=2.0.45",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+metrics = ["opentelemetry-api>=1.42.1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pgfairq"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyright]
+pythonVersion = "3.13"
+typeCheckingMode = "standard"
+include = ["src"]
